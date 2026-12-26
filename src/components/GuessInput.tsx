@@ -1,74 +1,118 @@
-import React, { useState, useEffect, useRef } from 'react';
+"use client";
 
-interface Country {
-  id: string;
-  name: string;
+import { useId, useRef, useState } from "react";
+import type { Dict } from "@/i18n";
+import { exactMatch, nameOf, normalise, search } from "@/lib/countries";
+import type { Country, Lang } from "@/lib/types";
+
+interface Props {
+  d: Dict;
+  lang: Lang;
+  used: (string | null)[];
+  onGuess: (id: string) => void;
+  onSkip: () => void;
+  onMessage: (text: string) => void;
 }
 
-interface GuessInputProps {
-  countries: Country[];
-  onGuess: (countryId: string) => void;
-  disabled: boolean;
-}
+export default function GuessInput({ d, lang, used, onGuess, onSkip, onMessage }: Props) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const options = open ? search(query, lang) : [];
 
-export default function GuessInput({ countries, onGuess, disabled }: GuessInputProps) {
-  const [query, setQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<Country[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
-      }
+  const choose = (c: Country) => {
+    if (used.includes(c.id)) {
+      onMessage(d.input.again);
+      return;
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setQuery(val);
-    if (val.length > 0) {
-      const filtered = countries.filter(c => c.name.toLowerCase().includes(val.toLowerCase()));
-      setSuggestions(filtered);
-      setShowSuggestions(true);
-    } else {
-      setShowSuggestions(false);
-    }
+    setQuery("");
+    setOpen(false);
+    setActive(-1);
+    onGuess(c.id);
+    input.current?.focus({ preventScroll: true });
   };
 
-  const handleSelect = (countryId: string, name: string) => {
-    setQuery(name);
-    setShowSuggestions(false);
-    onGuess(countryId);
-    setTimeout(() => setQuery(''), 100);
+  const submit = () => {
+    if (!normalise(query)) return;
+    const found = search(query, lang);
+    const picked = active >= 0 ? options[active] : undefined;
+    const choice = picked ?? exactMatch(query) ?? (found.length === 1 ? found[0] : undefined);
+    if (choice) choose(choice);
+    else {
+      onMessage(found.length ? d.input.many : d.input.none);
+      if (found.length) {
+        setOpen(true);
+        setActive(0);
+      }
+    }
   };
 
   return (
-    <div className="relative w-full max-w-lg mt-6" ref={wrapperRef}>
-      <input
-        type="text"
-        disabled={disabled}
-        value={query}
-        onChange={handleChange}
-        placeholder={disabled ? "Game Over" : "Guess a country..."}
-        className="w-full bg-gray-700 text-white placeholder-gray-400 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
-      />
-      {showSuggestions && suggestions.length > 0 && (
-        <ul className="absolute z-10 w-full mt-1 bg-gray-700 border border-gray-600 rounded-lg shadow-xl max-h-60 overflow-y-auto">
-          {suggestions.map((country) => (
+    <form
+      className="guess"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <div className="combo">
+        <input
+          ref={input}
+          type="text"
+          role="combobox"
+          aria-label={d.input.label}
+          aria-expanded={options.length > 0}
+          aria-controls={`${id}-list`}
+          aria-autocomplete="list"
+          aria-activedescendant={active >= 0 && options[active] ? `${id}-${options[active].id}` : undefined}
+          placeholder={d.input.label}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            setActive(-1);
+            onMessage("");
+          }}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+            if ((e.key === "ArrowDown" || e.key === "ArrowUp") && query) {
+              e.preventDefault();
+              const list = open ? options : search(query, lang);
+              setOpen(true);
+              const step = e.key === "ArrowDown" ? 1 : -1;
+              setActive((a) => (list.length ? (a + step + list.length + (a < 0 && step < 0 ? 1 : 0)) % list.length : -1));
+            }
+          }}
+        />
+        <ul id={`${id}-list`} role="listbox" aria-label={d.input.label} hidden={options.length === 0}>
+          {options.map((c, i) => (
             <li
-              key={country.id}
-              onClick={() => handleSelect(country.id, country.name)}
-              className="p-3 cursor-pointer hover:bg-gray-600 border-b border-gray-600 last:border-0"
+              key={c.id}
+              id={`${id}-${c.id}`}
+              role="option"
+              aria-selected={i === active}
+              className={used.includes(c.id) ? "used" : undefined}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => choose(c)}
             >
-              {country.name}
+              {nameOf(c, lang)}
             </li>
           ))}
         </ul>
-      )}
-    </div>
+      </div>
+      <button type="submit" className="primary">
+        {d.input.guess}
+      </button>
+      <button type="button" onClick={onSkip}>
+        {d.input.skip}
+      </button>
+    </form>
   );
 }
