@@ -24,6 +24,7 @@ SOURCES = {
     "units.parquet": f"{HF}/units.parquet",
     "owid-co2.csv": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
     "owid-energy.csv": "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv",
+    "world50.json": "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json",
 }
 FIRST_T, LAST_T = 1940, 2025
 FIRST_E, LAST_E = 1920, 2024
@@ -49,6 +50,10 @@ def download():
     for name, url in SOURCES.items():
         if not (CACHE / name).exists():
             subprocess.run(["curl", "-sfL", "--compressed", "-o", CACHE / name, url], check=True)
+    # For build-countries.mjs, which cannot read Parquet: iso3 -> [iso2, m49, subregion].
+    units = pq.read_table(CACHE / "units.parquet", columns=["iso3", "iso2", "m49", "subregion", "intermediate_region"]).to_pylist()
+    (CACHE / "units.json").write_text(json.dumps(
+        {u["iso3"]: [u["iso2"], u["m49"], u["intermediate_region"] or u["subregion"]] for u in units if u["iso3"] and u["m49"]}))
 
 
 def download_projections():
@@ -156,8 +161,8 @@ def records():
             "pc": round(num(last["co2_per_capita"]), 2),
             "cons": cons,
             "elec": power_mix(energy.get(iso, {})),
-            "cum": num(last["share_global_cumulative_co2"]),
-            "pop": round(100 * num(last["population"]) / num(world["population"]), 4),
+            "cum": float(f'{100 * num(last["cumulative_co2"]) / num(world["cumulative_co2"]):.3g}'),
+            "pop": float(f'{100 * num(last["population"]) / num(world["population"]):.3g}'),
         }
     return out, dropped
 
