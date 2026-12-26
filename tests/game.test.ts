@@ -17,6 +17,10 @@ describe("search", () => {
     ["Côte d’Ivoire", "CIV"], ["ivory", "CIV"], ["turkey", "TUR"], ["holland", "NLD"], ["st lucia", "LCA"], ["St. Kitts and Nevis", "KNA"],
     ["niger", "NER"], ["guinea", "GIN"], ["dominica", "DMA"], ["oman", "OMN"], ["mali", "MLI"], ["sao tome", "STP"],
   ])("%s finds %s", (q, id) => expect(first(q)).toBe(id));
+  it.each([
+    ["taiwan", "TWN"], ["Taiwán", "TWN"], ["formosa", "TWN"],
+    ["palestine", "PSE"], ["palestina", "PSE"], ["state of palestine", "PSE"], ["territorios palestinos", "PSE"], ["gaza", "PSE"],
+  ])("%s is accepted for %s", (q, id) => expect(exactMatch(q)?.id).toBe(id));
   it.each(["congo", "korea"])("%s names two countries, so neither is taken", (q) => {
     expect(exactMatch(q)).toBeUndefined();
     expect(search(q, "en")).toHaveLength(2);

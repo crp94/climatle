@@ -227,10 +227,30 @@ test("nothing overflows sideways", async ({ page }) => {
 
 test("a failed download can be retried", async ({ page }) => {
   let fail = true;
-  await page.route("**/data/records.v1.json", (r) => (fail ? r.abort() : r.continue()));
+  await page.route("**/data/records.v1.json*", (r) => (fail ? r.abort() : r.continue()));
   await open(page);
   await expect(page.getByText("The data did not load.")).toBeVisible();
   fail = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator(".card h2")).toHaveCount(2);
 });
+
+for (const [id, near, answers, km] of [
+  ["TWN", "japan", { "": "Taiwan", es: "Taiwán", it: "Taiwan" }, /Japan .* km [↙]/],
+  ["PSE", "egypt", { "": "Palestine", es: "Palestina", it: "Palestina" }, /Egypt .* km [↗→]/],
+] as const) {
+  test(`${id}: every clue, the map and the distance work in each language`, async ({ page }) => {
+    for (const [lang, name] of Object.entries(answers)) {
+      await open(page, `/${lang}?target=${id}`);
+      await page.evaluate(() => localStorage.removeItem("climatle_challenge"));
+      await page.reload();
+      await guess(page, near);
+      if (!lang) await expect(page.getByRole("button", { name: km })).toBeVisible();
+      await guess(page, name);
+      await expect(page.locator(".answer")).toHaveText(name);
+      await expect(page.locator(".map .target")).toHaveAttribute("d", /^M/);
+      await expect(page.locator("section[id^=clue-]")).toHaveCount(6);
+      await expect(page.locator("main")).not.toContainText(/NaN|undefined|\{\w+\}/);
+    }
+  });
+}

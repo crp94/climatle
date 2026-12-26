@@ -34,7 +34,7 @@ export const es: Dict = {
   end: {
     won: "Resuelto en {n}",
     lost: "El país era",
-    warm: "Se ha calentado {v} desde 1961–1990, si se compara con la media de 2016–2025. Es más que en {r} de los 193 países del juego.",
+    warm: "Se ha calentado {v} desde 1961–1990, si se compara con la media de 2016–2025. Es más que en {r} de los {n} lugares del juego.",
     shareMore: "Su parte de todo el CO₂ emitido en la historia es {x} veces su parte de la población mundial.",
     shareLess: "Su parte de todo el CO₂ emitido en la historia es el {x} de su parte de la población mundial.",
     shareSame: "Su parte de todo el CO₂ emitido en la historia es más o menos igual que su parte de la población mundial.",
@@ -85,7 +85,7 @@ export const es: Dict = {
     h: "Cómo funciona",
     back: "Jugar",
     sections: [
-      { h: "El juego", p: ["Climatle esconde un país al día. Lees su historia climática y lo adivinas en seis intentos. Las pistas van desde su temperatura desde 1940 hasta su parte de todo el CO₂ emitido en la historia.", "Hay 193 lugares: 191 miembros de las Naciones Unidas, más Hong Kong y Macao. Mónaco y San Marino no están porque no existen cifras de emisiones separadas para ellos. Taiwán, Palestina y Kosovo todavía no están en el juego."] },
+      { h: "El juego", p: ["Climatle esconde un país al día. Lees su historia climática y lo adivinas en seis intentos. Las pistas van desde su temperatura desde 1940 hasta su parte de todo el CO₂ emitido en la historia.", "Hay 195 lugares: 191 miembros de las Naciones Unidas, más Hong Kong, Macao, Palestina y Taiwán. Mónaco y San Marino no están porque no existen cifras de emisiones separadas para ellos. Kosovo todavía no está en el juego."] },
       { h: "Lo observado", p: ["La temperatura y la lluvia vienen de ERA5, el reanálisis de Copernicus, que combina observaciones meteorológicas con un modelo físico. Usamos las medias por país de Matrioskale. Son medias de la superficie del país, no de donde vive su gente, así que Canadá y Rusia parecen más frías que sus ciudades.", "ERA5 trabaja con una malla de unos 30 km. En las islas pequeñas buena parte de cada celda es mar, y eso oculta algo del calor en tierra. Los valores anteriores a 1950 se apoyan en menos observaciones.", "Las emisiones son CO₂ de combustibles fósiles y cemento, del Global Carbon Budget a través de Our World in Data. No incluyen el uso del suelo, el metano ni los vuelos y barcos internacionales. Las cifras antiguas son estimaciones, y las fronteras han cambiado.", "La pista del comercio usa estimaciones basadas en el consumo, que existen para unos 120 países y son menos seguras que el resto."] },
       { h: "Lo proyectado", p: ["Solo la ronda extra usa proyecciones, y lo indica. Vienen del Atlas del IPCC: 29 modelos climáticos, promediados en la región de referencia del IPCC donde está el centro del país. El rango cubre el 80% central de los modelos. No es un pronóstico.", "Mostramos dos caminos. En SSP1-2.6 las emisiones bajan deprisa. En SSP3-7.0 siguen subiendo. Ninguno es una predicción."] },
       { h: "Causa y consecuencia", p: ["El final pone la parte de un país en las emisiones pasadas junto a lo que se ha calentado. No hay relación entre ambas cosas país por país. El CO₂ se reparte por toda la atmósfera, y la tierra firme, las latitudes altas y los lugares secos se calientan más deprisa, vengan de donde vengan las emisiones."] },

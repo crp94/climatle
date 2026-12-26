@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
+import order from "@/data/daily.json";
 import projections from "@/data/projections.json";
 import { COUNTRIES } from "@/lib/countries";
 import type { Projection, RecordFile } from "@/lib/types";
@@ -9,7 +11,7 @@ const file: RecordFile = JSON.parse(fs.readFileSync("public/data/records.v1.json
 describe("country records", () => {
   it("match the country list one to one", () => {
     expect(Object.keys(file.records).sort()).toEqual(COUNTRIES.map((c) => c.id).sort());
-    expect(COUNTRIES).toHaveLength(193);
+    expect(COUNTRIES).toHaveLength(195);
   });
   it.each(Object.entries(file.records))("%s is complete and plausible", (_, r) => {
     expect(r.t).toHaveLength(86);
@@ -29,6 +31,13 @@ describe("country records", () => {
     expect(sum("pop")).toBeLessThan(100.1);
     expect(sum("cum")).toBeGreaterThan(90);
     expect(sum("cum")).toBeLessThan(100.1);
+  });
+});
+
+describe("daily order", () => {
+  it("never changes for the days already published", () => {
+    const published = JSON.stringify(order.slice(0, 965));
+    expect(createHash("sha256").update(published).digest("hex")).toBe("604b72f9d1c878e927aadf4f2fd99ce835afb03edf0b460378ed5afb14bd2215");
   });
 });
 
