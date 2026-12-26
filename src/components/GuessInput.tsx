@@ -9,12 +9,14 @@ interface Props {
   d: Dict;
   lang: Lang;
   used: (string | null)[];
+  /** skipping now would end the round */
+  last: boolean;
   onGuess: (id: string) => void;
   onSkip: () => void;
   onMessage: (text: string) => void;
 }
 
-export default function GuessInput({ d, lang, used, onGuess, onSkip, onMessage }: Props) {
+export default function GuessInput({ d, lang, used, last, onGuess, onSkip, onMessage }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -31,7 +33,9 @@ export default function GuessInput({ d, lang, used, onGuess, onSkip, onMessage }
     setOpen(false);
     setActive(-1);
     onGuess(c.id);
-    input.current?.focus({ preventScroll: true });
+    // On a touch screen the keyboard would cover the clue that just opened.
+    if (matchMedia("(pointer: coarse)").matches) input.current?.blur();
+    else input.current?.focus({ preventScroll: true });
   };
 
   const submit = () => {
@@ -111,7 +115,7 @@ export default function GuessInput({ d, lang, used, onGuess, onSkip, onMessage }
         {d.input.guess}
       </button>
       <button type="button" onClick={onSkip}>
-        {d.input.skip}
+        {last ? d.input.giveUp : d.input.skip}
       </button>
     </form>
   );

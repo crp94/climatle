@@ -22,7 +22,7 @@ const guess = async (page: Page, name: string) => {
   await page.keyboard.press("Enter");
 };
 
-test("the daily puzzle, by keyboard: wrong guess, comparison, win, bonus, reload", async ({ page }) => {
+test("the daily puzzle, by keyboard: wrong guess, comparison, win, bonus, reload", async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page);
@@ -34,7 +34,8 @@ test("the daily puzzle, by keyboard: wrong guess, comparison, win, bonus, reload
   await expect(page.locator(".card h2")).toHaveCount(3);
   await expect(page.getByRole("button", { name: /Germany .* km/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("status")).toContainText("5 guesses left");
-  await expect(page.getByRole("combobox")).toBeFocused();
+  if (isMobile) await expect(page.getByRole("combobox")).not.toBeFocused(); // the keyboard would hide the clue
+  else await expect(page.getByRole("combobox")).toBeFocused();
 
   await guess(page, "germany");
   await expect(page.getByRole("status")).toContainText("already guessed");
@@ -66,9 +67,35 @@ test("losing shows the answer and never leaks it before", async ({ page }) => {
   await expect(page.locator(".card h2")).toHaveCount(6);
   await expect(page.locator(".hint")).toHaveText("Last hint: it is in Northern Europe and starts with U.");
   await expect(page.locator("main")).not.toContainText("United Kingdom");
-  await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Give up" }).click();
   await expect(page.getByText("The country was")).toBeVisible();
   await expect(page.locator(".answer")).toHaveText("United Kingdom");
+});
+
+test("an ambiguous name asks instead of guessing", async ({ page }) => {
+  await open(page);
+  for (const name of ["congo", "korea"]) {
+    await guess(page, name);
+    await expect(page.getByRole("status")).toContainText("Pick one");
+    await expect(page.getByRole("option")).toHaveCount(2);
+  }
+  await expect(page.locator(".turns")).toHaveCount(0);
+});
+
+test("a page left open past midnight moves to the new puzzle", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("heading", { name: "Puzzle #1" })).toBeVisible();
+  await page.clock.setFixedTime(DAY(2));
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.getByRole("heading", { name: "Puzzle #2" })).toBeVisible();
+});
+
+test("the help dialog gives focus back", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "How to play" }).press("Enter");
+  await page.getByRole("button", { name: "Start" }).press("Enter");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "How to play" })).toBeFocused();
 });
 
 test("suggestions work with the arrow keys and the mouse", async ({ page }) => {
@@ -146,6 +173,18 @@ test("shares a link that opens the same country without naming it", async ({ pag
   await page.goto(text.split("\n").pop()!);
   await guess(page, "spain");
   await expect(page.locator(".answer")).toHaveText("Spain");
+});
+
+test("the ending map marks countries that are too small to see", async ({ page }) => {
+  await open(page, "/?target=KIR");
+  await guess(page, "kiribati");
+  await expect(page.locator(".map .ring")).toBeAttached();
+});
+
+test("years without data stay empty", async ({ page }) => {
+  await open(page, "/?target=ERI");
+  await expect(page.getByText("Empty years have no data.")).toBeVisible();
+  expect((await page.locator(".burned path").first().getAttribute("d"))!.match(/M/g)).toHaveLength(2);
 });
 
 test("hard mode locks once a round has started", async ({ page }) => {

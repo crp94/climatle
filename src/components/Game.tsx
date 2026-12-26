@@ -115,7 +115,13 @@ function Play({ lang }: { lang: Lang }) {
       }
     };
     document.addEventListener("visibilitychange", onShow);
-    return () => document.removeEventListener("visibilitychange", onShow);
+    window.addEventListener("focus", onShow);
+    const timer = setInterval(onShow, 15_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("focus", onShow);
+      clearInterval(timer);
+    };
   }, []);
 
   const store = useCallback(
@@ -131,6 +137,8 @@ function Play({ lang }: { lang: Lang }) {
   const target = country(round.target)!;
   const over = isOver(round);
 
+  const opened = openClues(round);
+
   const turn = (guess: string | null) => {
     const next = play(round, guess);
     if (next === round) return;
@@ -144,12 +152,11 @@ function Play({ lang }: { lang: Lang }) {
     setFresh(next.turns.length);
     if (guess && guess !== next.target) setCompare(guess);
     const left = limit(next) - next.turns.length;
-    const lead = guess ? fill(d.turn.compare, { c: nameOf(country(guess)!, lang) }) : d.turn.skipped;
-    setMessage(ends ? "" : `${lead} ${left === 1 ? d.turn.left1 : fill(d.turn.left, { n: left })}`);
+    const lead = guess ? fill(d.turn.compare, { c: nameOf(country(guess)!, lang) }) : openClues(next) > opened ? d.turn.skipped : "";
+    setMessage(ends ? "" : `${lead} ${left === 1 ? d.turn.left1 : fill(d.turn.left, { n: left })}`.trim());
   };
 
   // Bring the clue that just opened into view.
-  const opened = openClues(round);
   useEffect(() => {
     if (fresh === null || over) return;
     document.getElementById(`clue-${opened}`)?.scrollIntoView({ block: "center" });
@@ -256,7 +263,7 @@ function Play({ lang }: { lang: Lang }) {
               <p role="status" className="status">
                 {message}
               </p>
-              <GuessInput d={d} lang={lang} used={round.turns} onGuess={turn} onSkip={() => turn(null)} onMessage={setMessage} />
+              <GuessInput d={d} lang={lang} used={round.turns} last={round.turns.length === limit(round) - 1} onGuess={turn} onSkip={() => turn(null)} onMessage={setMessage} />
             </div>
           )}
         </>
@@ -264,7 +271,7 @@ function Play({ lang }: { lang: Lang }) {
 
       {panel === "help" && (
         <Dialog title={d.help.h} close={d.nav.close} onClose={closeHelp}>
-          <HelpBody d={d} onStart={closeHelp} />
+          <HelpBody d={d} />
         </Dialog>
       )}
       {panel === "stats" && (

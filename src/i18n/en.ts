@@ -14,7 +14,7 @@ export const en = {
     more: "{n} more clues to open",
     more1: "1 more clue to open",
     t: { h: "Its temperature, 1940 to 2025", p: "One stripe per year. Blue is colder than its 1961–1990 average, red is warmer." },
-    e: { h: "What it burned", p: "CO₂ per person each year since 1920, in tonnes.", off: "{c} leaves the chart, up to {v} t.", none: "No data before {y}." },
+    e: { h: "What it burned", p: "CO₂ per person each year since 1920, in tonnes.", gap: "Empty years have no data.", off: "{c} leaves the chart, up to {v} t.", none: "No data before {y}." },
     w: { h: "Its weather", p: "Average coldest and warmest month, 1991–2020, and rain and snow in a year.", rain: "Rain and snow" },
     p: { h: "How it makes electricity", p: "Share of generation in {y}.", top: "Largest source: {s}, {v}.", none: "No electricity data is published for this country." },
     c: { h: "Made here or used here?", p: "CO₂ per person emitted inside its borders, and CO₂ behind what its people consume ({y}).", inside: "Inside its borders", used: "By what it consumes", none: "Nobody publishes a trade estimate for this country. Inside its borders it emits {v} per person." },
@@ -27,7 +27,7 @@ export const en = {
   year: "Year",
   mystery: "Mystery country",
   unit: { t: "t", perPerson: "t per person" },
-  input: { label: "Which country?", guess: "Guess", skip: "Skip", none: "No country by that name.", many: "Several countries match. Pick one.", again: "You already guessed that one." },
+  input: { label: "Which country?", guess: "Guess", giveUp: "Give up", skip: "Skip", none: "No country by that name.", many: "Several countries match. Pick one.", again: "You already guessed that one." },
   turn: { left: "{n} guesses left.", left1: "Last guess.", compare: "Now comparing with: {c}.", skipped: "Clue opened.", skippedChip: "Skipped", guesses: "Your guesses", pick: "Tap a guess to draw it over the charts.", hint: "Last hint: it is in {s} and starts with {l}." },
   end: {
     won: "Solved in {n}",

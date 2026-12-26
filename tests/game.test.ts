@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import order from "@/data/daily.json";
-import { COUNTRIES, search } from "@/lib/countries";
+import { exactMatch, COUNTRIES, search } from "@/lib/countries";
 import * as g from "@/lib/game";
 import { arrow, distanceKm } from "@/lib/geo";
 import { decadeSquares, shareText } from "@/lib/share";
@@ -15,8 +15,12 @@ describe("search", () => {
     ["laos", "LAO"], ["vietnam", "VNM"], ["south korea", "KOR"], ["north korea", "PRK"], ["usa", "USA"], ["uk", "GBR"],
     ["czechia", "CZE"], ["czech republic", "CZE"], ["eswatini", "SWZ"], ["swaziland", "SWZ"], ["dr congo", "COD"], ["cote d'ivoire", "CIV"],
     ["Côte d’Ivoire", "CIV"], ["ivory", "CIV"], ["turkey", "TUR"], ["holland", "NLD"], ["st lucia", "LCA"], ["St. Kitts and Nevis", "KNA"],
-    ["niger", "NER"], ["guinea", "GIN"], ["dominica", "DMA"], ["oman", "OMN"], ["mali", "MLI"], ["congo", "COG"], ["sao tome", "STP"],
+    ["niger", "NER"], ["guinea", "GIN"], ["dominica", "DMA"], ["oman", "OMN"], ["mali", "MLI"], ["sao tome", "STP"],
   ])("%s finds %s", (q, id) => expect(first(q)).toBe(id));
+  it.each(["congo", "korea"])("%s names two countries, so neither is taken", (q) => {
+    expect(exactMatch(q)).toBeUndefined();
+    expect(search(q, "en")).toHaveLength(2);
+  });
   it("works in Spanish and Italian", () => {
     expect(first("alemania", "es")).toBe("DEU");
     expect(first("paises bajos", "es")).toBe("NLD");

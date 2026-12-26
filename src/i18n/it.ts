@@ -16,7 +16,7 @@ export const it: Dict = {
     more: "Ancora {n} indizi da aprire",
     more1: "Ancora 1 indizio da aprire",
     t: { h: "La sua temperatura, dal 1940 al 2025", p: "Una striscia per anno. Blu: più freddo della sua media 1961–1990. Rosso: più caldo." },
-    e: { h: "Che cosa ha bruciato", p: "CO₂ per persona ogni anno dal 1920, in tonnellate.", off: "{c} esce dal grafico, fino a {v} t.", none: "Nessun dato prima del {y}." },
+    e: { h: "Che cosa ha bruciato", p: "CO₂ per persona ogni anno dal 1920, in tonnellate.", gap: "Gli anni vuoti non hanno dati.", off: "{c} esce dal grafico, fino a {v} t.", none: "Nessun dato prima del {y}." },
     w: { h: "Il suo clima", p: "Media del mese più freddo e del più caldo, 1991–2020, e pioggia e neve in un anno.", rain: "Pioggia e neve" },
     p: { h: "Come produce l'elettricità", p: "Quota della produzione nel {y}.", top: "Fonte principale: {s}, {v}.", none: "Non ci sono dati pubblicati sull'elettricità per questo paese." },
     c: { h: "Emesso qui o consumato qui?", p: "CO₂ per persona emessa entro i suoi confini e CO₂ dietro ciò che consumano i suoi abitanti ({y}).", inside: "Entro i suoi confini", used: "Per ciò che consuma", none: "Nessuno pubblica una stima del commercio per questo paese. Entro i suoi confini emette {v} per persona." },
@@ -29,7 +29,7 @@ export const it: Dict = {
   year: "Anno",
   mystery: "Paese misterioso",
   unit: { t: "t", perPerson: "t per persona" },
-  input: { label: "Che paese è?", guess: "Prova", skip: "Passa", none: "Nessun paese con questo nome.", many: "Corrispondono più paesi. Scegline uno.", again: "Questo l'hai già detto." },
+  input: { label: "Che paese è?", guess: "Prova", giveUp: "Mi arrendo", skip: "Passa", none: "Nessun paese con questo nome.", many: "Corrispondono più paesi. Scegline uno.", again: "Questo l'hai già detto." },
   turn: { left: "Restano {n} tentativi.", left1: "Ultimo tentativo.", compare: "Ora a confronto con: {c}.", skipped: "Indizio aperto.", skippedChip: "Passato", guesses: "I tuoi tentativi", pick: "Tocca un tentativo per disegnarlo sopra i grafici.", hint: "Ultimo indizio: si trova in {s} e inizia per {l}." },
   end: {
     won: "Risolto in {n}",

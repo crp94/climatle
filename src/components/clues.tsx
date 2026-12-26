@@ -108,6 +108,19 @@ function Temperature({ d, lang, record, other, name }: Props) {
   );
 }
 
+type Year = [number, number, number, number];
+/** Unbroken stretches of years with data. Gaps stay empty: a line across one would invent values. */
+function runs(em: (Year | null)[]) {
+  const out: [number, Year][][] = [];
+  em.forEach((y, i) => {
+    if (!y) return;
+    if (i && em[i - 1]) out.at(-1)!.push([i, y]);
+    else out.push([[i, y]]);
+  });
+  // A lone year needs some width to be visible.
+  return out.map((run) => (run.length > 1 ? run : [[run[0][0] - 0.4, run[0][1]], [run[0][0] + 0.4, run[0][1]]] as [number, Year][]));
+}
+
 const FUELS = ["coal", "oil", "gas", "other"] as const;
 
 function Burned({ d, lang, record, other, name }: Props) {
@@ -121,17 +134,18 @@ function Burned({ d, lang, record, other, name }: Props) {
   const X = (i: number) => (i / (em.length - 1)) * 600;
   const Y = (v: number) => 150 - (v / max) * 146;
   const first = em.findIndex(Boolean);
-  const years = em.map((y, i) => [i, y] as const).filter((e): e is readonly [number, [number, number, number, number]] => e[1] !== null);
   const top = (y: number[], k: number) => total(y.slice(0, k + 1));
-  const area = (k: number) => {
-    const up = years.map(([i, y]) => `${X(i).toFixed(1)},${Y(top(y, k)).toFixed(1)}`);
-    const down = [...years].reverse().map(([i, y]) => `${X(i).toFixed(1)},${Y(k ? top(y, k - 1) : 0).toFixed(1)}`);
-    return `M${up.join("L")}L${down.join("L")}Z`;
-  };
-  const line = other?.record.em
-    .map((y, i) => (y ? `${X(i).toFixed(1)},${Y(total(y)).toFixed(1)}` : null))
-    .filter(Boolean)
-    .join("L");
+  const known = runs(em);
+  const point = (i: number, v: number) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`;
+  const area = (k: number) =>
+    known
+      .map((run) => {
+        const up = run.map(([i, y]) => point(i, top(y, k)));
+        const down = [...run].reverse().map(([i, y]) => point(i, k ? top(y, k - 1) : 0));
+        return `M${up.join("L")}L${down.join("L")}Z`;
+      })
+      .join("");
+  const line = other && runs(other.record.em).map((run) => `M${run.map(([i, y]) => point(i, total(y))).join("L")}`).join("");
   const shown = p.at === null ? null : em[p.at];
   const shownOther = p.at === null ? null : other?.record.em[p.at];
   return (
@@ -144,7 +158,7 @@ function Burned({ d, lang, record, other, name }: Props) {
           {FUELS.map((f, k) => (
             <path key={f} d={area(k)} fill={`var(--${f})`} />
           ))}
-          {line && <path d={`M${line}`} className="over" />}
+          {line && <path d={line} className="over" />}
         </svg>
         {p.at !== null && <span className="cursor" style={{ left: `${(p.at / (em.length - 1)) * 100}%` }} />}
       </div>
@@ -177,6 +191,7 @@ function Burned({ d, lang, record, other, name }: Props) {
       </div>
       {other && highest > max && <p className="note">{fill(d.clue.e.off, { c: other.name, v: tonnes(highest, lang) })}</p>}
       {first > 0 && <p className="note">{fill(d.clue.e.none, { y: E0 + first })}</p>}
+      {known.length > 1 && <p className="note">{d.clue.e.gap}</p>}
       <div className="sr"><table>
         <caption>{`${name}: ${d.clue.e.h}`}</caption>
         <thead>

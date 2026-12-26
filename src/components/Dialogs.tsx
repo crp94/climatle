@@ -122,7 +122,7 @@ export function SettingsBody({ d, dark, hard, locked, onDark, onHard }: { d: Dic
   );
 }
 
-export function HelpBody({ d, onStart }: { d: Dict; onStart: () => void }) {
+export function HelpBody({ d }: { d: Dict }) {
   return (
     <>
       <ol className="steps">
@@ -130,7 +130,7 @@ export function HelpBody({ d, onStart }: { d: Dict; onStart: () => void }) {
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <button type="button" className="primary" onClick={onStart}>
+      <button type="button" className="primary" onClick={(e) => e.currentTarget.closest("dialog")?.close()}>
         {d.help.start}
       </button>
     </>

@@ -16,7 +16,7 @@ export const es: Dict = {
     more: "Quedan {n} pistas por abrir",
     more1: "Queda 1 pista por abrir",
     t: { h: "Su temperatura, de 1940 a 2025", p: "Una franja por año. Azul: más frío que su media de 1961–1990. Rojo: más cálido." },
-    e: { h: "Lo que ha quemado", p: "CO₂ por persona cada año desde 1920, en toneladas.", off: "{c} se sale del gráfico, hasta {v} t.", none: "Sin datos antes de {y}." },
+    e: { h: "Lo que ha quemado", p: "CO₂ por persona cada año desde 1920, en toneladas.", gap: "Los años vacíos no tienen datos.", off: "{c} se sale del gráfico, hasta {v} t.", none: "Sin datos antes de {y}." },
     w: { h: "Su tiempo", p: "Media del mes más frío y del más cálido, 1991–2020, y lluvia y nieve en un año.", rain: "Lluvia y nieve" },
     p: { h: "Cómo produce su electricidad", p: "Parte de la generación en {y}.", top: "Fuente principal: {s}, {v}.", none: "No hay datos publicados de electricidad para este país." },
     c: { h: "¿Emitido aquí o consumido aquí?", p: "CO₂ por persona emitido dentro de sus fronteras y CO₂ que hay detrás de lo que consume su gente ({y}).", inside: "Dentro de sus fronteras", used: "Por lo que consume", none: "Nadie publica una estimación del comercio de este país. Dentro de sus fronteras emite {v} por persona." },
@@ -29,7 +29,7 @@ export const es: Dict = {
   year: "Año",
   mystery: "País misterioso",
   unit: { t: "t", perPerson: "t por persona" },
-  input: { label: "¿Qué país es?", guess: "Probar", skip: "Pasar", none: "No hay ningún país con ese nombre.", many: "Coinciden varios países. Elige uno.", again: "Ese ya lo has dicho." },
+  input: { label: "¿Qué país es?", guess: "Probar", giveUp: "Rendirse", skip: "Pasar", none: "No hay ningún país con ese nombre.", many: "Coinciden varios países. Elige uno.", again: "Ese ya lo has dicho." },
   turn: { left: "Quedan {n} intentos.", left1: "Último intento.", compare: "Comparando ahora con: {c}.", skipped: "Pista abierta.", skippedChip: "Pasado", guesses: "Tus intentos", pick: "Toca un intento para dibujarlo sobre los gráficos.", hint: "Última pista: está en {s} y empieza por {l}." },
   end: {
     won: "Resuelto en {n}",

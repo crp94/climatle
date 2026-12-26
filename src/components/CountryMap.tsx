@@ -41,8 +41,8 @@ export default function CountryMap({ country, label }: { country: Country; label
     } else projection.scale(max).translate([W / 2, H / 2]);
     projection.clipExtent([[-5, -5], [W + 5, H + 5]]);
     const path = geoPath(projection);
-    const box = shape ? path.bounds(shape) : null;
-    const tiny = !box || Math.max(box[1][0] - box[0][0], box[1][1] - box[0][1]) < 26;
+    // By drawn area, not by extent: atolls can be spread over thousands of kilometres of sea.
+    const tiny = !shape || path.area(shape) < 250;
     return {
       grid: path(geoGraticule10()) ?? "",
       rest: world.filter((f) => f !== shape).map((f) => path(f) ?? "").join(""),
@@ -65,12 +65,15 @@ export default function CountryMap({ country, label }: { country: Country; label
   );
 }
 
-/** Drops far-off territories, such as French Guiana for France, before fitting the frame. */
+/** Drops far-off territories, such as French Guiana for France, but keeps big islands such as Sumatra. */
 function mainland(f: Feature<Geometry>, centre: [number, number]): Feature<Geometry> {
   if (f.geometry.type !== "MultiPolygon") return f;
   const parts = f.geometry.coordinates.map((coordinates) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates } }));
   const biggest = Math.max(...parts.map((p) => geoArea(p)));
   const reach = Math.max(0.12, Math.sqrt(biggest) * 1.6);
-  const near = parts.filter((p) => geoDistance(geoCentroid(p), centre) < reach);
+  const near = parts.filter((p) => {
+    const away = geoDistance(geoCentroid(p), centre);
+    return away < reach || (away < reach * 2.5 && geoArea(p) > biggest * 0.1);
+  });
   return { ...f, geometry: { type: "MultiPolygon", coordinates: (near.length ? near : parts).map((p) => p.geometry.coordinates) } };
 }
