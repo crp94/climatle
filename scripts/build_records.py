@@ -32,8 +32,10 @@ BASE = (1961, 1990)
 RECENT = (2016, 2025)
 FUELS = ("coal_co2", "oil_co2", "gas_co2")
 POWER = ("coal", "gas", "oil", "nuclear", "hydro", "wind", "solar", "biofuel", "other_renewables_exc_biofuel")
-# Hong Kong and Macao were in the first version of the game; the rest are UN members.
-TERRITORIES = {"HKG", "MAC"}
+# Places in the game besides the UN members.
+ALSO = {"HKG", "MAC", "PSE", "TWN"}
+# Matrioskale leaves the numeric code of Taiwan blank; this is its id on the Natural Earth map.
+MAP_IDS = {"TWN": "158"}
 
 
 def num(x):
@@ -53,7 +55,8 @@ def download():
     # For build-countries.mjs, which cannot read Parquet: iso3 -> [iso2, m49, subregion].
     units = pq.read_table(CACHE / "units.parquet", columns=["iso3", "iso2", "m49", "subregion", "intermediate_region"]).to_pylist()
     (CACHE / "units.json").write_text(json.dumps(
-        {u["iso3"]: [u["iso2"], u["m49"], u["intermediate_region"] or u["subregion"]] for u in units if u["iso3"] and u["m49"]}))
+        {u["iso3"]: [u["iso2"], u["m49"] or MAP_IDS[u["iso3"]], u["intermediate_region"] or u["subregion"]]
+         for u in units if u["iso3"] and (u["m49"] or u["iso3"] in MAP_IDS)}))
 
 
 def download_projections():
@@ -124,7 +127,7 @@ def records():
     units = {u["iso3"]: u for u in pq.read_table(CACHE / "units.parquet").to_pylist() if u["iso3"]}
     out, dropped = {}, {}
     for iso, u in sorted(units.items()):
-        if u["status"] != "un_member" and iso not in TERRITORIES:
+        if u["status"] != "un_member" and iso not in ALSO:
             continue
         t = era.get((iso, "era5_t2m_mean"), {})
         if any(y not in t for y in range(FIRST_T, LAST_T + 1)):

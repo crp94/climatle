@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { Dict } from "@/i18n";
 import { DICTS, fill, home } from "@/i18n";
 import { SUBREGIONS } from "@/i18n/places";
-import { country, nameOf } from "@/lib/countries";
+import { COUNTRIES, country, nameOf } from "@/lib/countries";
 import { num } from "@/lib/format";
 import type { Kind, Round } from "@/lib/game";
 import { CLUES, dailyTarget, dayNumber, fromChallengeCode, isOver, isPast, limit, newRound, openClues, play, randomTarget, showsHint } from "@/lib/game";
@@ -86,7 +86,8 @@ function Play({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     let live = true;
-    fetch("/data/records.v1.json")
+    // Browsers keep this file for a day. The count in the address makes sure that it holds every country the code knows.
+    fetch(`/data/records.v1.json?n=${COUNTRIES.length}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((f: RecordFile) => live && setFile(f))
       .catch(() => live && setFailed(true));

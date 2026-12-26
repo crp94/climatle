@@ -48,7 +48,8 @@ export default function Ending({ d, lang, kind, day, round, country, record, rec
   const [manual, setManual] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const name = nameOf(country, lang);
-  const cooler = Object.values(records).filter((r) => r.warm < record.warm).length;
+  const all = Object.values(records);
+  const cooler = all.filter((r) => r.warm < record.warm).length;
 
   useEffect(() => {
     if (!fresh) return;
@@ -86,7 +87,7 @@ export default function Ending({ d, lang, kind, day, round, country, record, rec
         {name}
       </h2>
       <CountryMap country={country} label={fill(d.end.mapLabel, { c: name })} />
-      <p>{fill(d.end.warm, { v: deg(record.warm, lang), r: cooler })}</p>
+      <p>{fill(d.end.warm, { v: deg(record.warm, lang), r: cooler, n: all.length })}</p>
       <p>{share(d, record, lang)}</p>
       <p className="note">{d.end.note}</p>
       <div className="actions">

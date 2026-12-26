@@ -34,7 +34,7 @@ export const it: Dict = {
   end: {
     won: "Risolto in {n}",
     lost: "Il paese era",
-    warm: "Si è riscaldato di {v} dal 1961–1990, rispetto alla media 2016–2025. È più che in {r} dei 193 paesi del gioco.",
+    warm: "Si è riscaldato di {v} dal 1961–1990, rispetto alla media 2016–2025. È più che in {r} dei {n} luoghi del gioco.",
     shareMore: "La sua quota di tutta la CO₂ mai emessa è {x} volte la sua quota della popolazione mondiale.",
     shareLess: "La sua quota di tutta la CO₂ mai emessa è il {x} della sua quota della popolazione mondiale.",
     shareSame: "La sua quota di tutta la CO₂ mai emessa è più o meno uguale alla sua quota della popolazione mondiale.",
@@ -85,7 +85,7 @@ export const it: Dict = {
     h: "Come funziona",
     back: "Gioca",
     sections: [
-      { h: "Il gioco", p: ["Climatle nasconde un paese al giorno. Leggi la sua storia climatica e lo indovini in sei tentativi. Gli indizi vanno dalla temperatura dal 1940 alla sua quota di tutta la CO₂ mai emessa.", "I luoghi sono 193: 191 membri delle Nazioni Unite, più Hong Kong e Macao. Monaco e San Marino mancano perché non esistono dati separati sulle loro emissioni. Taiwan, Palestina e Kosovo non sono ancora nel gioco."] },
+      { h: "Il gioco", p: ["Climatle nasconde un paese al giorno. Leggi la sua storia climatica e lo indovini in sei tentativi. Gli indizi vanno dalla temperatura dal 1940 alla sua quota di tutta la CO₂ mai emessa.", "I luoghi sono 195: 191 membri delle Nazioni Unite, più Hong Kong, Macao, Palestina e Taiwan. Monaco e San Marino mancano perché non esistono dati separati sulle loro emissioni. Il Kosovo non è ancora nel gioco."] },
       { h: "Ciò che è osservato", p: ["Temperatura e pioggia vengono da ERA5, la rianalisi di Copernicus, che unisce osservazioni meteorologiche e un modello fisico. Usiamo le medie per paese di Matrioskale. Sono medie sulla superficie del paese, non su dove vivono le persone, quindi Canada e Russia sembrano più freddi delle loro città.", "ERA5 lavora su una griglia di circa 30 km. Nelle isole piccole gran parte di una cella è mare, e questo nasconde un po' del caldo sulla terraferma. I valori precedenti al 1950 si basano su meno osservazioni.", "Le emissioni sono CO₂ da combustibili fossili e cemento, dal Global Carbon Budget attraverso Our World in Data. Non comprendono uso del suolo, metano, voli e navi internazionali. I dati più vecchi sono stime, e i confini sono cambiati.", "L'indizio sul commercio usa stime basate sui consumi, che esistono per circa 120 paesi e sono meno sicure delle altre."] },
       { h: "Ciò che è proiettato", p: ["Solo il giro extra usa proiezioni, e lo dice. Vengono dall'Atlante dell'IPCC: 29 modelli climatici, mediati sulla regione di riferimento dell'IPCC che contiene il centro del paese. L'intervallo copre l'80% centrale dei modelli. Non è una previsione.", "Mostriamo due percorsi. In SSP1-2.6 le emissioni calano in fretta. In SSP3-7.0 continuano a salire. Nessuno dei due è una previsione."] },
       { h: "Causa e conseguenza", p: ["Il finale mette la quota di un paese nelle emissioni passate accanto a quanto si è riscaldato. Le due cose non sono legate paese per paese. La CO₂ si distribuisce in tutta l'atmosfera, e la terraferma, le alte latitudini e i luoghi aridi si riscaldano più in fretta, da qualunque parte vengano le emissioni."] },

@@ -14,6 +14,7 @@ const shapes = new Map(feature(world, world.objects.countries).features.map((f) 
 const NAMES = {
   HKG: ["Hong Kong", "Hong Kong", "Hong Kong"],
   MAC: ["Macao", "Macao", "Macao"],
+  PSE: ["Palestine", "Palestina", "Palestina"],
   COD: ["DR Congo", "RD Congo", "RD Congo"],
   COG: ["Republic of the Congo", "República del Congo", "Repubblica del Congo"],
   MMR: ["Myanmar", "Myanmar", "Myanmar"],

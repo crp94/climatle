@@ -32,7 +32,7 @@ export const en = {
   end: {
     won: "Solved in {n}",
     lost: "The country was",
-    warm: "It has warmed {v} since 1961–1990, comparing the average of 2016–2025. That is more than {r} of the 193 countries in the game.",
+    warm: "It has warmed {v} since 1961–1990, comparing the average of 2016–2025. That is more than {r} of the {n} places in the game.",
     shareMore: "Its share of all CO₂ ever emitted is {x} times its share of the world's people.",
     shareLess: "Its share of all CO₂ ever emitted is {x} of its share of the world's people.",
     shareSame: "Its share of all CO₂ ever emitted is about the same as its share of the world's people.",
@@ -83,7 +83,7 @@ export const en = {
     h: "How it works",
     back: "Play",
     sections: [
-      { h: "The game", p: ["Climatle hides one country a day. You read its climate record and name it in six guesses. The clues go from its temperature since 1940 to its share of all the CO₂ ever emitted.", "There are 193 places to guess: 191 members of the United Nations, plus Hong Kong and Macao. Monaco and San Marino are left out because no separate emissions figures exist for them. Taiwan, Palestine and Kosovo are not in the game yet."] },
+      { h: "The game", p: ["Climatle hides one country a day. You read its climate record and name it in six guesses. The clues go from its temperature since 1940 to its share of all the CO₂ ever emitted.", "There are 195 places to guess: 191 members of the United Nations, plus Hong Kong, Macao, Palestine and Taiwan. Monaco and San Marino are left out because no separate emissions figures exist for them. Kosovo is not in the game yet."] },
       { h: "What was observed", p: ["Temperature and rain come from ERA5, the Copernicus reanalysis, which combines weather observations with a physical model. We use country averages from Matrioskale. They are averages over a country's area, not over where its people live, so Canada and Russia look colder than their cities.", "ERA5 works on a grid of about 30 km. For small islands much of a grid cell is sea, which hides some of the heat on land. Values from before 1950 rest on fewer observations.", "Emissions are fossil fuel and cement CO₂, from the Global Carbon Budget through Our World in Data. They leave out land use, methane and international flights and shipping. Early figures are estimates, and borders have changed.", "The trade clue uses consumption-based estimates, which exist for about 120 countries and are less certain than the rest."] },
       { h: "What is projected", p: ["Only the bonus round uses projections, and it says so. They come from the IPCC Atlas: 29 climate models, averaged over the IPCC reference region that holds the centre of the country. The range covers the middle 80% of the models. It is not a forecast.", "We show two paths. In SSP1-2.6 emissions fall fast. In SSP3-7.0 they keep rising. Neither is a prediction."] },
       { h: "Cause and consequence", p: ["The ending puts a country's share of past emissions next to how much it has warmed. The two are not linked country by country. CO₂ spreads through the whole atmosphere, and land, high latitudes and dry places warm faster wherever the emissions came from."] },
