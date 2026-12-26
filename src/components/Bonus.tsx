@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { Dict } from "@/i18n";
 import { fill } from "@/i18n";
 import { REGIONS } from "@/i18n/places";
-import { nameOf } from "@/lib/countries";
 import { deg } from "@/lib/format";
 import { inRange, projectionFor, sinceModelBaseline } from "@/lib/projections";
 import type { Country, CountryRecord, Lang } from "@/lib/types";
@@ -26,7 +25,6 @@ export default function Bonus({ d, lang, country, record, answer, onAnswer }: Pr
   const [low, setLow] = useState(1);
   const [high, setHigh] = useState(1);
   const p = projectionFor(country);
-  const name = nameOf(country, lang);
   const paths = [
     { key: "low", h: d.bonus.low, sub: d.bonus.lowSub, value: low, set: setLow, spread: p.low.mid },
     { key: "high", h: d.bonus.high, sub: d.bonus.highSub, value: high, set: setHigh, spread: p.high.mid },
@@ -36,9 +34,9 @@ export default function Bonus({ d, lang, country, record, answer, onAnswer }: Pr
     <section className="card projected">
       <p className="tag">{d.bonus.tag}</p>
       <h2>{d.bonus.h}</h2>
-      <p>{fill(d.bonus.p, { c: name })}</p>
+      <p>{d.bonus.p}</p>
       <p className="note">
-        {fill(d.bonus.region, { r: REGIONS[country.region][LANGS.indexOf(lang)] })} {fill(d.bonus.ref, { c: name, v: deg(sinceModelBaseline(record), lang) })}
+        {fill(d.bonus.region, { r: REGIONS[country.region][LANGS.indexOf(lang)] })} {fill(d.bonus.ref, { v: deg(sinceModelBaseline(record), lang) })}
       </p>
       {paths.map((s) => {
         const given = answer?.[s.key];

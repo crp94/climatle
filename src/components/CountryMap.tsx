@@ -10,8 +10,9 @@ import type { Country } from "@/lib/types";
 type World = Topology<{ countries: GeometryCollection }>;
 const W = 600;
 const H = 360;
-/** Pixels per radian: at most about 2,500 km across, so a small island still has neighbours. */
+/** Pixels per radian. Small countries keep about 2,500 km around them, and ocean islands about 6,500. */
 const MAX_SCALE = 1500;
+const MAX_SCALE_OCEAN = 590;
 
 /** The mystery country, zoomed so that its shape can be seen and its surroundings recognised. */
 export default function CountryMap({ country, label }: { country: Country; label: string }) {
@@ -31,12 +32,13 @@ export default function CountryMap({ country, label }: { country: Country; label
   const drawn = useMemo(() => {
     if (!world) return null;
     const [lat, lng] = country.ll;
+    const max = country.sea ? MAX_SCALE_OCEAN : MAX_SCALE;
     const shape = world.find((f) => f.id === country.m49);
     const projection = geoAzimuthalEqualArea().rotate([-lng, -lat]).clipAngle(90);
     if (shape) {
       projection.fitExtent([[60, 40], [W - 60, H - 40]], mainland(shape, [lng, lat]));
-      if (projection.scale() > MAX_SCALE) projection.scale(MAX_SCALE).translate([W / 2, H / 2]);
-    } else projection.scale(MAX_SCALE).translate([W / 2, H / 2]);
+      if (projection.scale() > max) projection.scale(max).translate([W / 2, H / 2]);
+    } else projection.scale(max).translate([W / 2, H / 2]);
     projection.clipExtent([[-5, -5], [W + 5, H + 5]]);
     const path = geoPath(projection);
     const box = shape ? path.bounds(shape) : null;

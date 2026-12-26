@@ -85,7 +85,7 @@ function Temperature({ d, lang, record, other, name }: Props) {
           </span>
         )}
       </div>
-      <table className="sr">
+      <div className="sr"><table>
         <caption>{d.clue.t.h}</caption>
         <thead>
           <tr>
@@ -103,7 +103,7 @@ function Temperature({ d, lang, record, other, name }: Props) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   );
 }
@@ -114,7 +114,10 @@ function Burned({ d, lang, record, other, name }: Props) {
   const { em } = record;
   const p = usePointer(em.length);
   const all = [...em, ...(other?.record.em ?? [])].map((y) => (y ? total(y) : 0));
-  const max = Math.max(...all) || 1;
+  // A guess that burned far more leaves the top of the chart, so it cannot flatten the mystery country.
+  const own = Math.max(...em.map((y) => (y ? total(y) : 0)));
+  const highest = Math.max(...all);
+  const max = Math.min(highest, own * 3) || highest || 1;
   const X = (i: number) => (i / (em.length - 1)) * 600;
   const Y = (v: number) => 150 - (v / max) * 146;
   const first = em.findIndex(Boolean);
@@ -172,12 +175,13 @@ function Burned({ d, lang, record, other, name }: Props) {
           </span>
         )}
       </div>
+      {other && highest > max && <p className="note">{fill(d.clue.e.off, { c: other.name, v: tonnes(highest, lang) })}</p>}
       {first > 0 && <p className="note">{fill(d.clue.e.none, { y: E0 + first })}</p>}
-      <table className="sr">
+      <div className="sr"><table>
         <caption>{`${name}: ${d.clue.e.h}`}</caption>
         <thead>
           <tr>
-            <th scope="col">{d.decade}</th>
+            <th scope="col">{d.year}</th>
             {FUELS.map((f) => (
               <th scope="col" key={f}>
                 {d.fuel[f]}
@@ -201,14 +205,14 @@ function Burned({ d, lang, record, other, name }: Props) {
             );
           })}
         </tbody>
-      </table>
+      </table></div>
     </>
   );
 }
 
 function Weather({ d, lang, record, other, name }: Props) {
   const rows = [{ name, record }, ...(other ? [other] : [])];
-  const X = (v: number) => ((v + 35) / 75) * 100;
+  const X = (v: number) => ((v + 40) / 90) * 100;
   const rainMax = Math.max(...rows.map((r) => r.record.rain));
   return (
     <div className="rows">
@@ -225,10 +229,11 @@ function Weather({ d, lang, record, other, name }: Props) {
               {num(r.record.hot, lang)}°
             </span>
           </div>
+          <span className="note">{d.clue.w.rain}</span>
           <div className="rain">
             <span className="fill" style={{ width: `${(r.record.rain / rainMax) * 55}%` }} />
             <span>
-              {num(r.record.rain, lang)} mm {i === 0 && <span className="note">{d.clue.w.rain}</span>}
+              {num(r.record.rain, lang)} mm
             </span>
           </div>
         </div>
@@ -238,9 +243,9 @@ function Weather({ d, lang, record, other, name }: Props) {
 }
 
 const POWER = [
-  ["f", "--oil"],
-  ["r", "--gas"],
-  ["n", "--coal"],
+  ["f", "--ink2"],
+  ["r", "--renewable"],
+  ["n", "--nuclear"],
 ] as const;
 
 function Power({ d, lang, record, other, name }: Props) {
@@ -265,7 +270,7 @@ function Power({ d, lang, record, other, name }: Props) {
                     </span>
                   ))}
                 </div>
-                <p className="note">{fill(d.clue.p.top, { s: d.source[r.record.elec.top as keyof Dict["source"]], v: `${num(r.record.elec.topv, lang)}%` })}</p>
+                <p className="note">{fill(d.clue.p.top, { s: d.source[r.record.elec.top as keyof Dict["source"]], v: `${num(r.record.elec.topv, lang)}%` })}{r.record.elec.y !== record.elec?.y && ` (${r.record.elec.y})`}</p>
               </>
             ) : (
               <p className="note">{d.clue.p.none}</p>
@@ -277,15 +282,14 @@ function Power({ d, lang, record, other, name }: Props) {
   );
 }
 
-function Bars({ rows, faded }: { rows: { label: string; value: number; text: string; color: string }[]; faded?: boolean }) {
-  const max = Math.max(...rows.map((r) => r.value)) || 1;
+function Bars({ rows, faded, max }: { max: number; rows: { label: string; value: number; text: string; color: string }[]; faded?: boolean }) {
   return (
     <dl className={faded ? "bars faded" : "bars"}>
       {rows.map((r) => (
         <div key={r.label}>
           <dt>{r.label}</dt>
           <dd>
-            <span className="fill" style={{ width: `${Math.max(0.5, (r.value / max) * 70)}%`, background: `var(${r.color})` }} />
+            <span className="fill" style={{ width: `${Math.max(0.5, (r.value / (max || 1)) * 70)}%`, background: `var(${r.color})` }} />
             <b>{r.text}</b>
           </dd>
         </div>
@@ -304,6 +308,7 @@ function Trade({ d, lang, record, other, name }: Props) {
           {r.record.cons ? (
             <Bars
               faded={i > 0}
+              max={Math.max(...rows.flatMap((x) => x.record.cons?.slice(1) ?? []))}
               rows={[
                 { label: d.clue.c.inside, value: r.record.cons[1], text: `${tonnes(r.record.cons[1], lang)} t`, color: "--ink2" },
                 { label: d.clue.c.used, value: r.record.cons[2], text: `${tonnes(r.record.cons[2], lang)} t`, color: "--oil" },
@@ -327,6 +332,7 @@ export function Share({ d, lang, record, other, name }: Props) {
           {other && <span className="who">{r.name}</span>}
           <Bars
             faded={i > 0}
+            max={Math.max(...rows.flatMap((x) => [x.record.cum, x.record.pop]))}
             rows={[
               { label: d.clue.s.co2, value: r.record.cum, text: percent(r.record.cum, lang), color: "--oil" },
               { label: d.clue.s.people, value: r.record.pop, text: percent(r.record.pop, lang), color: "--ink2" },

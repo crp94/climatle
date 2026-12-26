@@ -2,11 +2,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
-import { aboutPath, DICTS, home, LANG_NAMES } from "@/i18n";
+import { aboutPath, DICTS, home } from "@/i18n";
 import { jsonLd, REPO } from "@/lib/site";
 import type { Lang } from "@/lib/types";
 import { LANGS } from "@/lib/types";
 import Game from "./Game";
+import Languages from "./Languages";
 
 /** Runs before the first paint so that the saved theme does not flash. Dark is the default, as before. */
 const THEME = `try{document.documentElement.dataset.theme=localStorage.getItem("climatle_dark_mode")==="false"?"light":"dark"}catch(e){}`;
@@ -32,13 +33,7 @@ function Top({ lang, path, heading }: { lang: Lang; path: (l: Lang) => string; h
       <Name className="brand">
         <a href={home(lang)}>Climatle</a>
       </Name>
-      <nav aria-label={d.nav.language} className="langs">
-        {LANGS.map((l) => (
-          <a key={l} href={path(l)} hrefLang={l} lang={l} title={LANG_NAMES[l]} aria-label={LANG_NAMES[l]} aria-current={l === lang ? "true" : undefined}>
-            {l.toUpperCase()}
-          </a>
-        ))}
-      </nav>
+      <Languages lang={lang} label={d.nav.language} links={LANGS.map((l) => ({ lang: l, href: path(l) }))} />
     </header>
   );
 }

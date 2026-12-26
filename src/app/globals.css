@@ -16,6 +16,8 @@
   --oil: #e76624;
   --gas: #00a888;
   --other: #8b8a83;
+  --renewable: #d28e05;
+  --nuclear: #9887ef;
   --solid: #ffffff;
   --on-solid: #111110;
 }
@@ -36,6 +38,8 @@
   --oil: #f47230;
   --gas: #00b894;
   --other: #a5a49b;
+  --renewable: #f2a600;
+  --nuclear: #6a4ce2;
   --solid: #171716;
   --on-solid: #ffffff;
 }
@@ -363,6 +367,9 @@ main {
   padding: 0 3px;
   font-size: 14px;
   background: var(--card);
+}
+.rain {
+  margin-top: 2px;
 }
 .rain, .bars dd {
   display: flex;

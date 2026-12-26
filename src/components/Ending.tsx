@@ -58,7 +58,8 @@ export default function Ending({ d, lang, kind, day, round, country, record, rec
 
   const onShare = async () => {
     const base = window.location.origin + home(lang);
-    const url = kind === "daily" ? base : `${base}?c=${challengeCode(country.id)}`;
+    // The day is in the link, so a friend who opens it tomorrow still gets the same country.
+    const url = `${base}?${kind === "daily" ? `d=${day}` : `c=${challengeCode(country.id)}`}`;
     const text = shareText({ round, day: kind === "daily" ? day : undefined, t: record.t, url, hardLabel: d.settings.hardShort, bonus: round.bonus && bonusScore(country, round.bonus) });
     // Desktop share sheets are poor at plain text, so only touch devices get one.
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {

@@ -298,7 +298,7 @@ function Turns({ d, lang, round, compare, setCompare }: { d: Dict; lang: Lang; r
         return (
           <li key={i}>
             <button type="button" aria-pressed={compare === id} onClick={() => setCompare(compare === id ? null : id)}>
-              {nameOf(c, lang)}
+              {nameOf(c, lang)}{" "}
               {!round.hard && (
                 <span className="where">
                   {num(distanceKm(c.ll, target.ll), lang)} km {arrow(c.ll, target.ll)}
