@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# downloaded sources for scripts/build_records.py
+/data-cache/
+/playwright-report/
+/test-results/
