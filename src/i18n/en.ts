@@ -90,6 +90,7 @@ export const en = {
     ],
     sourcesH: "Sources and licences",
     credit: "Made by",
+    moreGames: "More daily games:",
   },
 };
 export type Dict = typeof en;

@@ -92,5 +92,6 @@ export const es: Dict = {
     ],
     sourcesH: "Fuentes y licencias",
     credit: "Hecho por",
+    moreGames: "Más juegos diarios:",
   },
 };

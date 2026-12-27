@@ -39,6 +39,14 @@ function Top({ lang, path, heading }: { lang: Lang; path: (l: Lang) => string; h
 }
 
 const CARLOS = "https://carlosrodriguezpardo.es";
+const OTHER_GAMES = [
+  { name: "Architectle", href: "https://architectle.carlosrodriguezpardo.es" },
+  { name: "Partido a Partido", href: "https://atletixi.carlosrodriguezpardo.es" },
+  { name: "Cityle", href: "https://cityle.carlosrodriguezpardo.es" },
+  { name: "GeoFauna", href: "https://geofauna.carlosrodriguezpardo.es" },
+  { name: "P-hackle", href: "https://phackle.carlosrodriguezpardo.es" },
+  { name: "Tileable", href: "https://tileable.carlosrodriguezpardo.es" },
+];
 
 function Bottom({ lang }: { lang: Lang }) {
   const d = DICTS[lang];
@@ -49,6 +57,14 @@ function Bottom({ lang }: { lang: Lang }) {
         {d.about.credit} <a href={CARLOS}>Carlos Rodriguez-Pardo</a>
       </span>
       <a href={REPO}>GitHub</a>
+      <span className="games">
+        {d.about.moreGames}
+        {OTHER_GAMES.map((game) => (
+          <a key={game.href} href={game.href}>
+            {game.name}
+          </a>
+        ))}
+      </span>
     </footer>
   );
 }

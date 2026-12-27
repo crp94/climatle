@@ -92,5 +92,6 @@ export const it: Dict = {
     ],
     sourcesH: "Fonti e licenze",
     credit: "Fatto da",
+    moreGames: "Altri giochi quotidiani:",
   },
 };

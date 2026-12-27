@@ -176,6 +176,13 @@ main {
   color: var(--muted);
 }
 
+.bottom .games {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
